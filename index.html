@@ -218,11 +218,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var(--tavern) center 58% / cover no-repeat,
       #2c1c22;
   }
+  .snow{
+    position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;
+  }
+  .snowflake{
+    position:absolute;top:-10px;left:var(--snow-left);
+    width:var(--snow-size);height:var(--snow-size);border-radius:50%;
+    background:#e9f5ff;opacity:var(--snow-opacity);
+    box-shadow:0 0 4px #e9f5ff66;
+    animation:snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+  }
+  @keyframes snowfall{
+    from{transform:translate3d(0,0,0)}
+    to{transform:translate3d(var(--snow-drift),calc(100vh + 20px),0)}
+  }
+  @media(prefers-reduced-motion:reduce){.snow{display:none}}
   header,.stage,footer{width:min(1384px,calc(100% - 64px));margin-inline:auto}
   header{display:flex;align-items:center;justify-content:space-between;height:81px;border-bottom:1px solid #eddaaa37}
   .brand{font:bold 23px Georgia,serif;letter-spacing:.03em}
   .brand span{display:inline-grid;place-items:center;margin-right:8px;color:var(--gold)}
-  .edition{font-size:.875rem;color:#e9d8bd}
   .stage{display:grid;justify-items:center;align-items:start;gap:32px;padding:32px 0 48px}
   .game{
     --game-gap:clamp(22px,4vw,56px);
@@ -414,6 +428,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.reel[data-stopped] .reel-value{animation:none}}
   .event-nav{display:flex;align-items:center;gap:clamp(12px,3vw,28px)}
   .event-nav a{color:var(--gold);font-size:.875rem;text-underline-offset:4px}
+  .event-nav .discord-link{
+    color:#83a346;font-size:clamp(.7rem,2vw,.875rem);font-weight:700;line-height:1.2;
+  }
+  .event-nav .discord-link:hover{color:#a6bd6c}
   .achievements{
     width:min(100%,620px);padding:16px 20px;border:1px solid #b2946b66;border-radius:12px;
     background:#231819e8;scroll-margin-top:24px;
@@ -442,10 +460,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <div class="page">
+  <div class="snow" aria-hidden="true"></div>
   <header>
     <div class="brand"><span aria-hidden="true">✦</span>ArtNora</div>
     <div class="event-nav">
-      <div class="edition">Новогодний ивент</div>
+      <a class="discord-link" href="https://discord.gg/CHGP5yxzZ" target="_blank" rel="noopener noreferrer">Новогодний ивент в Дискорде</a>
       <a href="#achievements">Ачивки</a>
     </div>
   </header>
@@ -3248,6 +3267,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     if (title.complete) removeTitleMatte();
     else title.addEventListener('load', removeTitleMatte, {once:true});
+  })();
+</script>
+<script>
+  (() => {
+    const snow = document.querySelector('.snow');
+    const flakes = document.createDocumentFragment();
+    const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+    const rows = 8;
+    const snowBands = [
+      {left:1, width:98, columns:7, drift:2},
+      {left:1, width:12, columns:4, drift:3},
+      {left:87, width:12, columns:4, drift:-3}
+    ];
+
+    for (const {left, width, columns, drift} of snowBands) {
+      const count = rows * columns;
+      for (let i = 0; i < count; i++) {
+        const column = i % columns;
+        const duration = randomBetween(15, 29);
+        // Spread start heights independently of the horizontal columns.
+        const phase = ((i * 53) % count + randomBetween(.1, .9)) / count;
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.style.setProperty('--snow-left', left + width * (column + randomBetween(.1, .9)) / columns + '%');
+        flake.style.setProperty('--snow-size', randomBetween(1.5, 4.5) + 'px');
+        flake.style.setProperty('--snow-opacity', randomBetween(.24, .58));
+        flake.style.setProperty('--snow-duration', duration + 's');
+        flake.style.setProperty('--snow-delay', -duration * phase + 's');
+        flake.style.setProperty('--snow-drift', drift * randomBetween(.4, 1) + 'vw');
+        flakes.append(flake);
+      }
+    }
+
+    snow.append(flakes);
   })();
 </script>
 </body></html>
